@@ -8,7 +8,8 @@ import {
   FaEnvelope, FaCheckCircle, FaEthereum
 } from 'react-icons/fa';
 import { SiBinance, SiSolana, SiPolygon } from 'react-icons/si';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount, useConnect, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { injected } from 'wagmi/connectors';
 import { parseEther } from 'viem';
 import toast from 'react-hot-toast';
 
@@ -38,6 +39,7 @@ const PaymentWidget = ({
 }) => {
   // États Wagmi
   const { address, isConnected } = useAccount();
+  const { connect, connectors } = useConnect();
   const { writeContract, data: writeData, isPending: isWriting } = useWriteContract();
   const { isLoading: isConfirming, isSuccess: isConfirmed } = useWaitForTransactionReceipt({
     hash: writeData,
@@ -141,18 +143,11 @@ const PaymentWidget = ({
 
   // ✅ PAIEMENT DIRECT VIA WALLET (MetaMask)
   const handleDirectPayment = async () => {
+    // Si pas connecté, on utilise le connecteur déjà configuré dans Wagmi
     if (!isConnected) {
-      // Si pas connecté, connecter d'abord
-      try {
-        await window.ethereum.request({ method: 'eth_requestAccounts' });
-        toast.success('Wallet connecté !');
-        // Re-tenter après connexion
-        setTimeout(() => handleDirectPayment(), 1000);
-        return;
-      } catch (error) {
-        toast.error('Erreur connexion wallet');
-        return;
-      }
+      const connector = connectors.find((c) => c.id === 'injected') || connectors[0];
+      connect({ connector });
+      return; // On arrête là pour éviter toute boucle
     }
 
     if (!contractAddress) {

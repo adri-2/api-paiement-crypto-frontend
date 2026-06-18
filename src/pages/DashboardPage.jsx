@@ -484,7 +484,7 @@ const DashboardPage = () => {
       )}
 
       {/* Code d'intégration */}
-      <div className="bg-gray-900 rounded-xl p-6 mb-8">
+      {/* <div className="bg-gray-900 rounded-xl p-6 mb-8">
         <h2 className="text-white font-semibold mb-3">
           📋 Code à copier sur votre site
         </h2>
@@ -512,7 +512,7 @@ const DashboardPage = () => {
         >
           📋 Copier le code
         </button>
-      </div>
+      </div> */}
 
       {/* Transactions récentes */}
       <div className="bg-white rounded-xl shadow-md overflow-hidden">
@@ -534,6 +534,8 @@ const DashboardPage = () => {
                 <th className="p-4">Payeur</th>
                 <th className="p-4">Statut</th>
                 <th className="p-4">Date</th>
+                <th className="p-4">Client ID</th>
+                <th className="p-4">Produit</th>
                </tr>
             </thead>
             <tbody>
@@ -565,7 +567,13 @@ const DashboardPage = () => {
                   <td className="p-4 text-sm text-gray-500">
                     {new Date(tx.timestamp).toLocaleString()}
                    </td>
+                   <td className="p-4 text-sm text-gray-500">
+                    {tx.customer_email || "N/A"}
+                   </td>
+                   <td className="p-4 text-sm text-gray-500">
+                    {tx.product_name || "N/A"} </td>
                  </tr>
+
               ))}
               {transactions.length === 0 && (
                 <tr>
