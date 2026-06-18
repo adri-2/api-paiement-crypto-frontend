@@ -6,6 +6,7 @@ import contractABI from "../services/contractABI.json";
 import toast from "react-hot-toast";
 
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
+const SEPOLIA_CHAIN_ID = "0xaa36a7";
 
 const CheckoutPage = () => {
   const { transactionId } = useParams();
@@ -37,6 +38,15 @@ const CheckoutPage = () => {
     const accounts = await window.ethereum.request({
       method: "eth_requestAccounts",
     });
+
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId !== SEPOLIA_CHAIN_ID) {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: SEPOLIA_CHAIN_ID }],
+      });
+    }
+
     setAccount(accounts[0]);
   };
 
@@ -51,6 +61,12 @@ const CheckoutPage = () => {
     try {
       // Connexion à la blockchain
       const provider = new ethers.BrowserProvider(window.ethereum);
+      const network = await provider.getNetwork();
+      if (Number(network.chainId) !== 11155111) {
+        toast.error("Veuillez utiliser le reseau Sepolia");
+        return;
+      }
+
       const signer = await provider.getSigner();
       const contract = new ethers.Contract(
         CONTRACT_ADDRESS,

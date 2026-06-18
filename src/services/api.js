@@ -51,6 +51,11 @@ export const paymentAPI = {
     return response.data;
   },
 
+  getStatusByTransactionId: async (transactionId) => {
+    const response = await api.get(`/payments/status/id/${transactionId}`);
+    return response.data;
+  },
+
   confirm: async (transactionId, transactionHash) => {
     const response = await api.post(`/payments/confirm/${transactionId}`, {
       transaction_id: transactionId,

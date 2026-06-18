@@ -1,5 +1,5 @@
 import { createConfig, http } from "wagmi";
-import { mainnet, sepolia, hardhat } from "wagmi/chains";
+import { sepolia } from "wagmi/chains";
 import {
   injected,
   metaMask,
@@ -8,7 +8,7 @@ import {
 } from "wagmi/connectors";
 
 // Configuration des chaînes supportées
-const supportedChains = [mainnet, sepolia, hardhat];
+const supportedChains = [sepolia];
 const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
 
 // Créer la configuration
@@ -25,11 +25,11 @@ export const config = createConfig({
     }),
   ],
   transports: {
-    [mainnet.id]: http(),
     [sepolia.id]: http(
-      "https://sepolia.infura.io/v3/2908eac17cbe4bdc8ae9214bec039bd0",
+      import.meta.env.VITE_SEPOLIA_RPC_URL ||
+        import.meta.env.VITE_RPC_URL ||
+        "https://ethereum-sepolia-rpc.publicnode.com",
     ),
-    [hardhat.id]: http("http://localhost:8545"),
   },
 });
 

@@ -1,7 +1,7 @@
 // Service pour interagir avec l'API Etherscan
 const ETHERSCAN_API_KEY =
   import.meta.env.VITE_ETHERSCAN_API_KEY || "YourApiKeyToken";
-const ETHERSCAN_BASE_URL = "https://api.etherscan.io/api";
+const ETHERSCAN_BASE_URL = "https://api-sepolia.etherscan.io/api";
 import { ethers } from "ethers";
 
 class EtherscanService {
@@ -111,7 +111,7 @@ class EtherscanService {
   }
 
   // Générer le lien Etherscan pour une transaction
-  getTransactionUrl(txHash, network = "mainnet") {
+  getTransactionUrl(txHash, network = "sepolia") {
     const baseUrl =
       network === "mainnet"
         ? "https://etherscan.io"
@@ -120,7 +120,7 @@ class EtherscanService {
   }
 
   // Générer le lien Etherscan pour une adresse
-  getAddressUrl(address, network = "mainnet") {
+  getAddressUrl(address, network = "sepolia") {
     const baseUrl =
       network === "mainnet"
         ? "https://etherscan.io"

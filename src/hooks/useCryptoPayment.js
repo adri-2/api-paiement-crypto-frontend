@@ -4,6 +4,7 @@ import {
   useConnect,
   useDisconnect,
   useBalance,
+  useSwitchChain,
   useWriteContract,
   useWaitForTransactionReceipt,
 } from "wagmi";
@@ -12,12 +13,13 @@ import { parseEther, formatEther } from "viem";
 import { paymentAPI } from "../services/api";
 import contractABI from "../services/contractABI.json";
 import toast from "react-hot-toast";
+import { sepolia } from "wagmi/chains";
 
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
 
 export const useCryptoPayment = () => {
   // États Wagmi
-  const { address, isConnected, isConnecting } = useAccount();
+  const { address, isConnected, isConnecting, chainId } = useAccount();
   const {
     connect,
     connectors,
@@ -25,6 +27,7 @@ export const useCryptoPayment = () => {
     isPending: isConnectPending,
   } = useConnect();
   const { disconnect } = useDisconnect();
+  const { switchChainAsync } = useSwitchChain();
   const { data: balance } = useBalance({ address });
 
   // État local
@@ -89,6 +92,11 @@ export const useCryptoPayment = () => {
     }
 
     try {
+      if (chainId !== sepolia.id) {
+        toast.loading("Passage sur Sepolia...", { id: "payment" });
+        await switchChainAsync({ chainId: sepolia.id });
+      }
+
       // 1. Initier dans le backend
       toast.loading("Initiation du paiement...", { id: "payment" });
 
@@ -111,6 +119,7 @@ export const useCryptoPayment = () => {
       writeContract({
         address: CONTRACT_ADDRESS,
         abi: contractABI,
+        chainId: sepolia.id,
         functionName: "pay",
         args: [orderReference],
         value: amountInWei,

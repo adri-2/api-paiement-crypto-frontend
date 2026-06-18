@@ -1,7 +1,8 @@
 import { ethers } from "ethers";
 import contractABI from "./contractABI.json";
 
-const CONTRACT_ADDRESS = import.meta.env.REACT_APP_CONTRACT_ADDRESS;
+const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
+const SEPOLIA_CHAIN_ID = 11155111;
 
 class BlockchainService {
   constructor() {
@@ -35,6 +36,10 @@ class BlockchainService {
 
       // Récupérer les infos
       const network = await this.provider.getNetwork();
+      if (Number(network.chainId) !== SEPOLIA_CHAIN_ID) {
+        throw new Error("Veuillez utiliser le reseau Sepolia");
+      }
+
       const address = await this.signer.getAddress();
       const balance = await this.provider.getBalance(address);
 

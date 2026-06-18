@@ -1,166 +1,128 @@
-import React, { useState } from "react";
-import { useWallet } from "../contexts/WalletContext";
-import toast from "react-hot-toast";
-
+import React, { useState } from 'react';
+import CryptoPaymentWidget from '../components/CryptoPaymentWidget';
+import { useWallet } from '../contexts/WalletContext';
+import toast from 'react-hot-toast';
 const DemoPage = () => {
-  const [amount, setAmount] = useState(0.001);
+  const { isConnected } = useWallet();
+  const [amountXAF, setAmountXAF] = useState(5000);
   const [orderRef, setOrderRef] = useState(`DEMO-${Date.now()}`);
-  const [apiKey, setApiKey] = useState("");
-  const { isConnected, connectWallet, pay, isProcessing } = useWallet();
+  const [apiKey, setApiKey] = useState('kJIFOJvJUa9UsZ9M4-Uj9eoGmf0LXLq3T4osROkVxDw'); //useState(import.meta.env.VITE_MERCHANT_API_KEY || '');
+  const [merchantWallet, setMerchantWallet] = useState("0x105BB13429850368a94bE4E184735200E6DE3865"); // useState(import.meta.env.VITE_MERCHANT_WALLET || '0x...');
+  const [showWidget, setShowWidget] = useState(false);
 
-  const handleTestPayment = async () => {
-    // Validation
+  const handleStartPayment = () => {
     if (!apiKey) {
-      toast.error("Entrez une clé API");
+      toast.error('Entrez une clé API');
       return;
     }
-
-    if (!amount || amount <= 0) {
-      toast.error("Montant invalide");
-      return;
-    }
-
-    if (!orderRef) {
-      toast.error("Référence commande requise");
-      return;
-    }
-
-    if (!isConnected) {
-      await connectWallet();
-      // Petite attente pour la connexion
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-
-    const result = await pay(orderRef, amount, apiKey);
-
-    if (result.success) {
-      console.log("Paiement réussi:", result);
-    }
+    setShowWidget(true);
   };
 
-  // Pour tester sans clé API, on peut utiliser une clé de démo
-  const useDemoKey = () => {
-    setApiKey("demo_key_123");
-    toast.success("Clé de démo ajoutée");
+  const handleReset = () => {
+    setShowWidget(false);
+    setOrderRef(`DEMO-${Date.now()}`);
+    // setMerchantWallet("0x105BB13429850368a94bE4E184735200E6DE3865")
+    // setApiKey("kJIFOJvJUa9UsZ9M4-Uj9eoGmf0LXLq3T4osROkVxDw")
   };
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">🎯 Testez le widget</h1>
-
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-        <p className="text-yellow-800 text-sm">
-          ⚠️ Pour tester, vous devez d'abord créer un compte commerçant et
-          obtenir une clé API.
-          <br />
-          <a href="/register" className="text-blue-600 underline">
-            → Créer un compte gratuitement
-          </a>
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Formulaire de test */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">🛒 Test de paiement</h2>
-
+      <h1 className="text-3xl font-bold mb-6 text-center">🎯 Démo du Widget de Paiement</h1>
+      
+      {!showWidget ? (
+        // Formulaire de configuration
+        <div className="bg-white rounded-xl shadow-md p-6 max-w-2xl mx-auto">
+          <h2 className="text-xl font-semibold mb-4">Configuration du paiement</h2>
+          
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Montant (ETH)
-              </label>
+              <label className="block text-sm font-medium mb-1">Montant (XAF)</label>
               <input
                 type="number"
-                value={amount}
-                onChange={(e) => setAmount(parseFloat(e.target.value))}
-                step="0.001"
-                className="w-full border rounded-lg px-3 py-2"
+                value={amountXAF}
+                onChange={(e) => setAmountXAF(parseFloat(e.target.value))}
+                className="w-full border rounded-lg px-4 py-2"
               />
             </div>
-
+            
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Référence commande
-              </label>
+              <label className="block text-sm font-medium mb-1">Référence commande</label>
               <input
                 type="text"
                 value={orderRef}
                 onChange={(e) => setOrderRef(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2 font-mono text-sm"
+                className="w-full border rounded-lg px-4 py-2"
               />
             </div>
-
+            
             <div>
-              <label className="block text-sm font-medium mb-1">Clé API</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="Votre clé API"
-                  className="flex-1 border rounded-lg px-3 py-2 font-mono text-sm"
-                />
-                <button
-                  onClick={useDemoKey}
-                  type="button"
-                  className="bg-gray-200 px-3 rounded-lg text-sm hover:bg-gray-300"
-                >
-                  Demo
-                </button>
-              </div>
+              <label className="block text-sm font-medium mb-1">Clé API marchand</label>
+              <input
+                type="text"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder="Entrez votre clé API"
+                className="w-full border rounded-lg px-4 py-2"
+              />
             </div>
-          </div>
-
-          <div className="mt-6 pt-6 border-t">
+            
+            <div>
+              <label className="block text-sm font-medium mb-1">Adresse wallet marchand</label>
+              <input
+                type="text"
+                value={merchantWallet}
+                onChange={(e) => setMerchantWallet(e.target.value)}
+                className="w-full border rounded-lg px-4 py-2 font-mono text-sm"
+              />
+            </div>
+            
             <button
-              onClick={handleTestPayment}
-              disabled={isProcessing}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50"
+              onClick={handleStartPayment}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700"
             >
-              {isProcessing ? "⌛ Traitement..." : "💰 Tester le paiement"}
+              🚀 Démarrer le paiement
             </button>
           </div>
-
-          <div className="mt-4 text-center text-xs text-gray-500">
-            <p>
-              État wallet: {isConnected ? "✅ Connecté" : "❌ Non connecté"}
+          
+          <div className="mt-4 p-3 bg-yellow-50 rounded-lg text-sm">
+            <p className="text-yellow-800">
+              ℹ️ Ce widget simule le paiement. Le client choisit sa crypto, voit le QR code, et le statut est vérifié automatiquement.
             </p>
           </div>
         </div>
-
-        {/* Code d'intégration */}
-        <div className="bg-gray-900 rounded-xl p-6">
-          <h2 className="text-white font-semibold mb-4">📋 Code à copier</h2>
-          <pre className="text-green-400 text-sm overflow-x-auto">
-            <code>
-              {`<script src="https://votreplateforme.com/widget.js"></script>
-<div id="crypto-payment-btn"></div>
-<script>
-  CryptoPayment.init({
-    apiKey: "${apiKey || "VOTRE_API_KEY"}",
-    amount: ${amount},
-    orderReference: "${orderRef}",
-    buttonText: "Acheter en Crypto",
-    buttonColor: "#3B82F6"
-  }, "crypto-payment-btn");
-</script>`}
-            </code>
-          </pre>
+      ) : (
+        // Widget de paiement
+        <div>
           <button
-            onClick={() => {
-              navigator.clipboard.writeText(
-                `<script src="https://votreplateforme.com/widget.js"></script>\n<div id="crypto-payment-btn"></div>\n<script>\n  CryptoPayment.init({\n    apiKey: "${
-                  apiKey || "VOTRE_API_KEY"
-                }",\n    amount: ${amount},\n    orderReference: "${orderRef}",\n    buttonText: "Acheter en Crypto",\n    buttonColor: "#3B82F6"\n  }, "crypto-payment-btn");\n</script>`,
-              );
-              toast.success("Code copié !");
-            }}
-            className="mt-4 bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
+            onClick={handleReset}
+            className="mb-4 text-blue-600 hover:underline flex items-center gap-2"
           >
-            📋 Copier le code
+            ← Retour à la configuration
           </button>
+          
+          <CryptoPaymentWidget
+            amountXAF={amountXAF}
+            orderReference={orderRef}
+            merchantApiKey={apiKey}
+            merchantWallet={merchantWallet}
+            apiBaseUrl={import.meta.env.VITE_API_URL}
+            contractAddress={import.meta.env.VITE_CONTRACT_ADDRESS}
+            returnUrl={window.location.href}
+            onPaymentInitiated={(data) => {
+              console.log('Paiement initié:', data);
+            }}
+            onPaymentConfirmed={(hash) => {
+              console.log('Paiement confirmé:', hash);
+              toast.success('🎉 Paiement confirmé !');
+              setTimeout(() => handleReset(), 3000);
+            }}
+            onPaymentFailed={(error) => {
+              console.error('Erreur paiement:', error);
+            }}
+            onCancel={handleReset}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 };
