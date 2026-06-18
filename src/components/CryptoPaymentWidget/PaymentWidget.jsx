@@ -509,6 +509,7 @@ const PaymentWidget = ({
           <FaArrowLeft />
           Annuler
         </button>
+        
 
         {/* FOOTER */}
         <div className="mt-6 pt-4 border-t text-xs text-center text-gray-400 space-x-3">
